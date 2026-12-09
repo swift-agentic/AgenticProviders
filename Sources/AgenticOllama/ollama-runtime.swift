@@ -31,7 +31,7 @@ enum OllamaURLSessionTrust: Sendable {
                         symbol: caCertificatePathSymbol
                     )
 
-            case .inferenceRequired:
+            case .inferenceRequired, .notGranted:
                 throw error
             }
         }

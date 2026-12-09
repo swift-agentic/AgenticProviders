@@ -55,7 +55,7 @@ public struct OpenAIModelProvider: AgentModelProvider {
                                 kind: .missing_configuration,
                                 message: "OpenAI API key unavailable.",
                                 metadata: ["symbol": symbol]))
-                    case .inferenceRequired: throw error
+                    case .inferenceRequired, .notGranted: throw error
                     }
                 }
             }

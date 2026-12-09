@@ -69,7 +69,7 @@ public struct OllamaModelProvider: AgentModelProvider {
                                 )
                             )
 
-                        case .inferenceRequired:
+                        case .inferenceRequired, .notGranted:
                             throw error
                         }
                     } catch let error as OllamaGatewayError {

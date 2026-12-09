@@ -58,7 +58,7 @@ public struct AnthropicModelProvider: AgentModelProvider {
                                 kind: .missing_configuration,
                                 message: "Anthropic API key unavailable.",
                                 metadata: ["symbol": symbol]))
-                    case .inferenceRequired: throw error
+                    case .inferenceRequired, .notGranted: throw error
                     }
                 }
             }
