@@ -105,21 +105,67 @@ public struct ProviderHTTP: Sendable {
         return request
     }
 
+    /// The failure of one attempt, when another attempt may succeed.
+    private struct Retryable: Error {
+        let failure: any Error
+        /// The server's `retry-after`, in seconds.
+        let after: Double?
+    }
+
+    /// Rate limits, overload and server faults pass; a 4xx about the request does not.
+    private static let retryableStatuses: Set<Int> = [408, 409, 429, 500, 502, 503, 504, 529]
+    private static let retryableTransport: Set<URLError.Code> = [
+        .timedOut, .networkConnectionLost, .cannotConnectToHost, .cannotFindHost,
+        .dnsLookupFailed, .notConnectedToInternet,
+    ]
+    /// Attempts for one request, the first included.
+    public static let attempts = 5
+
     private func validate(_ response: URLResponse, body: Data = Data()) throws {
         guard let http = response as? HTTPURLResponse else {
             throw ProviderHTTPError.invalidJSON
         }
         guard (200..<300).contains(http.statusCode) else {
             let detail = String(decoding: body.prefix(4096), as: UTF8.self)
-            throw ProviderHTTPError.httpStatus(http.statusCode, detail)
+            let failure = ProviderHTTPError.httpStatus(http.statusCode, detail)
+            guard Self.retryableStatuses.contains(http.statusCode) else { throw failure }
+            throw Retryable(
+                failure: failure,
+                after: http.value(forHTTPHeaderField: "retry-after").flatMap(Double.init))
+        }
+    }
+
+    /// Runs `attempt` again after a retryable failure: 1, 2, 4, 8 seconds
+    /// with jitter, or the server's `retry-after` (at most a minute).
+    /// Nothing is retried once `attempt` has returned.
+    private func retrying<Value>(
+        _ attempt: () async throws -> Value
+    ) async throws -> Value {
+        var failed = 0
+        while true {
+            let retryable: Retryable
+            do {
+                return try await attempt()
+            } catch let error as Retryable {
+                retryable = error
+            } catch let error as URLError where Self.retryableTransport.contains(error.code) {
+                retryable = .init(failure: error, after: nil)
+            }
+            failed += 1
+            guard failed < Self.attempts else { throw retryable.failure }
+            let backoff = Double(1 << (failed - 1)) * Double.random(in: 0.75...1.25)
+            let delay = min(max(retryable.after ?? 0, backoff), 60)
+            try await Task.sleep(for: .milliseconds(Int(delay * 1000)))
         }
     }
 
     public func post(path: String, body: Data, timeout: Int?) async throws -> Data {
-        let (data, response) = try await URLSession.shared.data(
-            for: request(path: path, body: body, timeout: timeout))
-        try validate(response, body: data)
-        return data
+        let request = try request(path: path, body: body, timeout: timeout)
+        return try await retrying {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            try validate(response, body: data)
+            return data
+        }
     }
 
     public func stream(path: String, body: Data, timeout: Int?) -> AsyncThrowingStream<
@@ -129,8 +175,20 @@ public struct ProviderHTTP: Sendable {
             let task = Task {
                 do {
                     let request = try request(path: path, body: body, timeout: timeout)
-                    let (bytes, response) = try await URLSession.shared.bytes(for: request)
-                    try validate(response)
+                    // Only opening the stream is retried; a stream that has
+                    // delivered events is never replayed.
+                    let bytes = try await retrying {
+                        let (bytes, response) = try await URLSession.shared.bytes(for: request)
+                        if let http = response as? HTTPURLResponse,
+                            !(200..<300).contains(http.statusCode)
+                        {
+                            var detail = Data()
+                            for try await byte in bytes.prefix(4096) { detail.append(byte) }
+                            try validate(response, body: detail)
+                        }
+                        try validate(response)
+                        return bytes
+                    }
 
                     var decoder = ProviderSSEDecoder()
                     for try await byte in bytes {

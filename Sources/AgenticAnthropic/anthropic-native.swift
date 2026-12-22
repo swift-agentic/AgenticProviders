@@ -239,10 +239,18 @@ package enum AnthropicMapper {
         }
         guard !messages.isEmpty else { throw ProviderHTTPError.invalidJSON }
         let config = request.generationConfiguration
+        // A stream has no request timeout to fit, so it gets room for long
+        // edits; a buffered response must arrive within one HTTP timeout.
         var payload: [String: Any] = [
-            "model": model, "messages": messages, "max_tokens": config.maxOutputTokens ?? 4096,
+            "model": model, "messages": messages,
+            "max_tokens": config.maxOutputTokens
+                ?? (stream ? Self.streamedOutputTokens : Self.bufferedOutputTokens),
             "stream": stream,
         ]
+        // Every profile takes adaptive thinking; Opus 4.8 does not think
+        // without it. Effort is set because its default differs per model.
+        payload["thinking"] = ["type": "adaptive"]
+        var outputConfiguration: [String: Any] = ["effort": Self.effort]
         // Prompt caching: a breakpoint on the system block caches tools and
         // system together; the top-level marker moves with the growing
         // conversation, so each request reads the previous one's prefix.
@@ -253,8 +261,7 @@ package enum AnthropicMapper {
             ]]
         }
         payload["cache_control"] = ["type": "ephemeral"]
-        if let temperature = config.temperature { payload["temperature"] = temperature }
-        if let topP = config.topP { payload["top_p"] = topP }
+        // No temperature or top_p: every profile here rejects them (HTTP 400).
         if !config.stopSequences.isEmpty { payload["stop_sequences"] = config.stopSequences }
         if !request.tools.isEmpty {
             payload["tools"] = try request.tools.map { tool -> [String: Any] in
@@ -269,14 +276,17 @@ package enum AnthropicMapper {
         switch request.responseFormat {
         case .text: break
         case .jsonschema(let schema):
-            payload["output_config"] = [
-                "format": [
-                    "type": "json_schema", "schema": try ProviderJSON.foundation(schema.jsonvalue),
-                ]
+            outputConfiguration["format"] = [
+                "type": "json_schema", "schema": try ProviderJSON.foundation(schema.jsonvalue),
             ]
         }
+        payload["output_config"] = outputConfiguration
         return try ProviderJSON.encode(payload)
     }
+
+    package static let streamedOutputTokens = 64_000
+    package static let bufferedOutputTokens = 16_000
+    package static let effort = "high"
 
     /// Preserve the exact native messages, signed thinking and output schema.
     package static func countRequest(_ request: AgentRequest, model: String) throws -> Data {
