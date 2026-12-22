@@ -88,6 +88,22 @@ public struct AnthropicModelProvider: AgentModelProvider {
                                 .undeclared_calls,
                             ]),
                         .init(
+                            known: KnownModel.claude.opus_5_6,
+                            identifier: "anthropic:opus_5_6", gatewayIdentifier: gatewayIdentifier,
+                            model: "claude-opus-5-6", title: "Claude Opus 5.6",
+                            capabilities: [
+                                .text, .tool_use, .streaming, .structured_output, .reasoning,
+                                .undeclared_calls,
+                            ]),
+                        .init(
+                            known: KnownModel.claude.sonnet_5_6,
+                            identifier: "anthropic:sonnet_5_6", gatewayIdentifier: gatewayIdentifier,
+                            model: "claude-sonnet-5-6", title: "Claude Sonnet 5.6",
+                            capabilities: [
+                                .text, .tool_use, .streaming, .structured_output, .reasoning,
+                                .undeclared_calls,
+                            ]),
+                        .init(
                             known: KnownModel.claude.opus_5_5,
                             identifier: "anthropic:opus_5_5", gatewayIdentifier: gatewayIdentifier,
                             model: "claude-opus-5-5", title: "Claude Opus 5.5",
