@@ -16,7 +16,12 @@ public struct AnthropicModelGateway: AgentModelGateway {
         self.identifier = identifier
         self.client = try .init(
             endpoint: endpoint, apiKey: apiKey,
-            headers: ["x-api-key": apiKey, "anthropic-version": AnthropicAPI.version])
+            headers: [
+                "x-api-key": apiKey, "anthropic-version": AnthropicAPI.version,
+                // Lets a request say what happens to thinking blocks whose
+                // history changed (`block_binding` below).
+                "anthropic-beta": AnthropicAPI.thinkingBindingControls,
+            ])
     }
 
     public var response: AgentModelResponseProviding { AnthropicResponseProvider(client: client) }
@@ -249,7 +254,14 @@ package enum AnthropicMapper {
         ]
         // Every profile takes adaptive thinking; Opus 4.8 does not think
         // without it. Effort is set because its default differs per model.
-        payload["thinking"] = ["type": "adaptive"]
+        // This harness edits history on purpose (compaction, a restored
+        // session, changed tool definitions). The models that bind thinking
+        // to its history then drop the affected blocks instead of refusing
+        // the request.
+        payload["thinking"] = [
+            "type": "adaptive",
+            "block_binding": ["prefix_mismatch_behavior": "drop_block"],
+        ]
         var outputConfiguration: [String: Any] = ["effort": Self.effort]
         // Prompt caching: a breakpoint on the system block caches tools and
         // system together; the top-level marker moves with the growing
@@ -328,6 +340,18 @@ package enum AnthropicMapper {
         let cachedWrite = usage["cache_creation_input_tokens"] as? Int
         let output = usage["output_tokens"] as? Int
         let stop = object["stop_reason"] as? String
+        // A declined request is a 200 with empty or partial content; as an
+        // ordinary answer it would end the turn without saying why.
+        if stop == "refusal" {
+            let details = object["stop_details"] as? [String: Any]
+            let category = details?["category"] as? String
+            let explanation = details?["explanation"] as? String
+            throw ProviderHTTPError.streamError(
+                (["Claude declined this request"]
+                    + (category.map { ["(\($0))"] } ?? [])).joined(separator: " ")
+                    + (explanation.map { ": \($0)" } ?? ".")
+                    + " Rephrase, or pick another model for this turn.")
+        }
         let reason: AgentStopReason
         switch stop {
         case "tool_use": reason = .tool_use
