@@ -274,8 +274,11 @@ package enum AnthropicMapper {
         // session, changed tool definitions). The models that bind thinking
         // to its history then drop the affected blocks instead of refusing
         // the request.
+        // `summarized`: the thinking comes back as a readable summary, so a
+        // long silent stretch before the answer can be shown as what it is.
         payload["thinking"] = [
             "type": "adaptive",
+            "display": "summarized",
             "block_binding": ["prefix_mismatch_behavior": "drop_block"],
         ]
         var outputConfiguration: [String: Any] = ["effort": Self.effort]
@@ -293,12 +296,17 @@ package enum AnthropicMapper {
         if !config.stopSequences.isEmpty { payload["stop_sequences"] = config.stopSequences }
         if !request.tools.isEmpty {
             payload["tools"] = try request.tools.map { tool -> [String: Any] in
-                [
+                var definition: [String: Any] = [
                     "name": tool.name, "description": tool.description,
                     "input_schema": try tool.input.map(ProviderJSON.foundation) ?? [
                         "type": "object", "properties": [:],
                     ],
                 ]
+                // A call's arguments arrive as they are written, not in one
+                // piece at the end. The API then no longer checks them: a
+                // call cut short is kept as malformed and answered as such.
+                if stream { definition["eager_input_streaming"] = true }
+                return definition
             }
         }
         switch request.responseFormat {
@@ -393,6 +401,8 @@ package struct AnthropicStreamAccumulator {
     private var message: [String: Any] = [:]
     private var blocks: [Int: [String: Any]] = [:]
     private var partialInputs: [Int: String] = [:]
+    private var reportedInputs: [Int: Int] = [:]
+    static let inputReportInterval = 400
     package private(set) var completed = false
 
     package init() {}
@@ -424,10 +434,22 @@ package struct AnthropicStreamAccumulator {
                 return [.messagedelta(.text(value))]
             case "input_json_delta":
                 partialInputs[index, default: ""] += delta["partial_json"] as? String ?? ""
+                // Told about every so often, not at every fragment.
+                let written = partialInputs[index]?.count ?? 0
+                if written - (reportedInputs[index] ?? 0) >= Self.inputReportInterval {
+                    reportedInputs[index] = written
+                    return [
+                        .progress(
+                            .call(
+                                name: blocks[index]?["name"] as? String ?? "call",
+                                characters: written))
+                    ]
+                }
             case "thinking_delta":
                 let value = delta["thinking"] as? String ?? ""
                 blocks[index, default: [:]]["thinking"] =
                     (blocks[index]?["thinking"] as? String ?? "") + value
+                if !value.isEmpty { return [.progress(.thinking(value))] }
             case "signature_delta":
                 blocks[index, default: [:]]["signature"] = delta["signature"] as? String ?? ""
             default: break
@@ -435,9 +457,22 @@ package struct AnthropicStreamAccumulator {
         case "content_block_stop":
             guard let index = json["index"] as? Int else { throw ProviderHTTPError.invalidJSON }
             if let raw = partialInputs.removeValue(forKey: index) {
-                guard let data = raw.data(using: .utf8) else { throw ProviderHTTPError.invalidJSON }
-                blocks[index, default: [:]]["input"] = try JSONSerialization.jsonObject(
-                    with: data, options: [.fragmentsAllowed])
+                // No arguments at all is an empty object, as the API sends it.
+                let text = raw.isEmpty ? "{}" : raw
+                guard let parsed = try? JSONSerialization.jsonObject(
+                    with: Data(text.utf8), options: [.fragmentsAllowed])
+                else {
+                    // Cut short (the output limit) or not JSON: the call is
+                    // kept so the run can tell the model, not fail the response.
+                    guard let id = blocks[index]?["id"] as? String,
+                        let name = blocks[index]?["name"] as? String
+                    else { throw ProviderHTTPError.invalidJSON }
+                    blocks[index, default: [:]]["input"] = [
+                        FunctionCall.malformedArgumentsKey: raw
+                    ]
+                    return [.call(.init(id: id, name: name, malformedArguments: raw))]
+                }
+                blocks[index, default: [:]]["input"] = parsed
             }
             if let block = blocks[index], let call = try AnthropicMapper.call(block) {
                 return [.call(call)]
