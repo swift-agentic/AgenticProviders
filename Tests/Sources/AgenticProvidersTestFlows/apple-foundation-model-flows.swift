@@ -281,7 +281,7 @@ extension AgenticProvidersFlowTesting {
             )
 
             guard let tool = tools.first else {
-                throw TestFlowAssertionFailure(
+                throw TestAssertionFailure(
                     label: "Apple tool bridge",
                     message: "lowered tool missing",
                     actual: "0",
@@ -303,7 +303,7 @@ extension AgenticProvidersFlowTesting {
             )
 
             guard let resolvedCall = resolvedCalls.first else {
-                throw TestFlowAssertionFailure(
+                throw TestAssertionFailure(
                     label: "Apple tool bridge",
                     message: "resolver did not receive native tool call",
                     actual: "0",
@@ -401,7 +401,7 @@ extension AgenticProvidersFlowTesting {
             )
 
             guard case .jsonschema = lowered else {
-                throw TestFlowAssertionFailure(
+                throw TestAssertionFailure(
                     label: "Apple structured output",
                     message: "semantic JSON schema did not parse into a GenerationSchema response format",
                     actual: "text",

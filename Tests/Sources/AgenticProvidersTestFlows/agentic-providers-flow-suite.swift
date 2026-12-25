@@ -1,187 +1,185 @@
 import TestFlows
 
-enum AgenticProvidersFlowSuite: TestFlowRegistry {
-    static let title = "AgenticProviders flow tests"
-
-    static let flows: [TestFlow] = [
-        TestFlow(ID.native_provider_input_counting, tags: ["openai", "anthropic", "offline", "input-counting"]) {
+enum AgenticProvidersFlowSuite {
+    static let suite = TestSuite("agentic-providers", title: "AgenticProviders flow tests", tests: [
+        Test(ID.native_provider_input_counting, tags: ["openai", "anthropic", "offline", "input-counting"]) {
             try AgenticProvidersFlowTesting.runNativeProviderInputCounting()
         },
-        TestFlow(ID.native_provider_sse_framing, tags: ["openai", "anthropic", "offline", "stream", "sse"]) {
+        Test(ID.native_provider_sse_framing, tags: ["openai", "anthropic", "offline", "stream", "sse"]) {
             try AgenticProvidersFlowTesting.runNativeProviderSSEFraming()
         },
-        TestFlow(ID.native_provider_wire_contracts, tags: ["openai", "anthropic", "offline", "wire"]) {
+        Test(ID.native_provider_wire_contracts, tags: ["openai", "anthropic", "offline", "wire"]) {
             try AgenticProvidersFlowTesting.runNativeProviderWireContracts()
         },
-        TestFlow(ID.native_provider_continuation, tags: ["openai", "anthropic", "offline", "continuation"]) {
+        Test(ID.native_provider_continuation, tags: ["openai", "anthropic", "offline", "continuation"]) {
             try AgenticProvidersFlowTesting.runNativeProviderContinuation()
         },
-        TestFlow(ID.anthropic_native_stream, tags: ["anthropic", "offline", "stream"]) {
+        Test(ID.anthropic_native_stream, tags: ["anthropic", "offline", "stream"]) {
             try AgenticProvidersFlowTesting.runAnthropicNativeStream()
         },
-        TestFlow(
+        Test(
             ID.apple_prompt_rendering,
             tags: ["apple", "foundation-models", "offline"]
         ) {
             try await AgenticProvidersFlowTesting.runApplePromptRendering()
         },
-        TestFlow(
+        Test(
             ID.apple_tool_bridge,
             tags: ["apple", "foundation-models", "tool-use", "offline"]
         ) {
             try await AgenticProvidersFlowTesting.runAppleToolBridge()
         },
-        TestFlow(
+        Test(
             ID.apple_structured_output_lowering,
             tags: ["apple", "foundation-models", "structured-output", "offline"]
         ) {
             try await AgenticProvidersFlowTesting.runAppleStructuredOutputLowering()
         },
-        TestFlow(
+        Test(
             ID.apple_model_provider_catalog_realization,
             tags: ["apple", "foundation-models", "model-provider", "model-routing", "offline"]
         ) {
             try await AgenticProvidersFlowTesting.runAppleModelProviderCatalogRealization()
         },
-        TestFlow(
+        Test(
             ID.ollama_missing_configuration_availability,
             tags: ["ollama", "model-provider", "gateway", "availability", "offline"]
         ) {
             try await AgenticProvidersFlowTesting.runOllamaMissingConfigurationAvailability()
         },
-        TestFlow(
+        Test(
             ID.hyai_missing_configuration_availability,
             tags: ["hyai", "model-provider", "gateway", "availability", "offline"]
         ) {
             try await AgenticProvidersFlowTesting.runHYAIMissingConfigurationAvailability()
         },
-        TestFlow(
+        Test(
             ID.hyai_auto_profile_semantics,
             tags: ["hyai", "model-provider", "model-routing", "offline"]
         ) {
             try await AgenticProvidersFlowTesting.runHYAIAutoProfileSemantics()
         },
-        TestFlow(
+        Test(
             ID.hyai_explicit_model_profile_semantics,
             tags: ["hyai", "model-provider", "model-routing", "physical-model", "offline"]
         ) {
             try await AgenticProvidersFlowTesting.runHYAIExplicitModelProfileSemantics()
         },
-        TestFlow(
+        Test(
             ID.hyai_curated_catalog_semantics,
             tags: ["hyai", "model-provider", "pricing", "offline"]
         ) {
             try await AgenticProvidersFlowTesting.runHYAICuratedCatalogSemantics()
         },
-        TestFlow(
+        Test(
             ID.hyai_outgoing_tool_calls,
             tags: ["hyai", "model-provider", "wire", "tool-calls", "offline"]
         ) {
             try AgenticProvidersFlowTesting.runHYAIOutgoingToolCalls()
         },
-        TestFlow(
+        Test(
             ID.hyai_buffered_tool_calls,
             tags: ["hyai", "model-provider", "wire", "tool-calls", "offline"]
         ) {
             try AgenticProvidersFlowTesting.runHYAIBufferedToolCalls()
         },
-        TestFlow(
+        Test(
             ID.hyai_live_pricing,
             tags: ["hyai", "model-provider", "pricing", "offline"]
         ) {
             try AgenticProvidersFlowTesting.runHYAILivePricing()
         },
-        TestFlow(
+        Test(
             ID.hyai_streamed_tool_calls,
             tags: ["hyai", "model-provider", "wire", "tool-calls", "stream", "offline"]
         ) {
             try AgenticProvidersFlowTesting.runHYAIStreamedToolCalls()
         },
-        TestFlow(
+        Test(
             ID.bedrock_model_provider_catalog_realization,
             tags: ["aws", "bedrock", "model-provider", "model-routing", "offline"]
         ) {
             try await AgenticProvidersFlowTesting.runBedrockModelProviderCatalogRealization()
         },
-        TestFlow(
+        Test(
             ID.bedrock_multiple_gateway_provider_realization,
             tags: ["aws", "bedrock", "model-provider", "gateway", "multiple-gateways", "offline"]
         ) {
             try await AgenticProvidersFlowTesting.runBedrockMultipleGatewayProviderRealization()
         },
-        TestFlow(
+        Test(
             ID.bedrock_buffered_stream_completion,
             tags: ["aws", "bedrock", "offline", "stream"]
         ) {
             try await AgenticProvidersFlowTesting.runBedrockBufferedStreamCompletion()
         },
-        TestFlow(
+        Test(
             ID.bedrock_tool_use_stream,
             tags: ["aws", "bedrock", "offline", "tool-use", "stream"]
         ) {
             try await AgenticProvidersFlowTesting.runBedrockToolUseStream()
         },
-        TestFlow(
+        Test(
             ID.bedrock_tool_result_mapping,
             tags: ["aws", "bedrock", "offline", "tool-use"]
         ) {
             try await AgenticProvidersFlowTesting.runBedrockToolResultMapping()
         },
-        TestFlow(
+        Test(
             ID.bedrock_model_handle_profile_synthesis,
             tags: ["aws", "bedrock", "model-discovery", "model-routing", "offline"]
         ) {
             try await AgenticProvidersFlowTesting.runBedrockModelHandleProfileSynthesis()
         },
-        TestFlow(
+        Test(
             ID.bedrock_non_streaming_handle_drops_streaming_capability,
             tags: ["aws", "bedrock", "model-discovery", "model-routing", "offline"]
         ) {
             try await AgenticProvidersFlowTesting.runBedrockNonStreamingHandleDropsStreamingCapability()
         },
-        TestFlow(
+        Test(
             ID.bedrock_generic_snapshot_provider_catalog,
             tags: ["aws", "bedrock", "model-discovery", "model-routing", "offline"]
         ) {
             try await AgenticProvidersFlowTesting.runBedrockGenericSnapshotProviderCatalog()
         },
-        TestFlow(
+        Test(
             ID.bedrock_discovery_tool_registration,
             tags: ["aws", "bedrock", "model-discovery", "tools", "offline"]
         ) {
             try await AgenticProvidersFlowTesting.runBedrockDiscoveryToolRegistration()
         },
-        TestFlow(
+        Test(
             ID.bedrock_structured_output_lowering,
             tags: ["aws", "bedrock", "structured-output", "offline"]
         ) {
             try await AgenticProvidersFlowTesting.runBedrockStructuredOutputLowering()
         },
-        TestFlow(
+        Test(
             ID.bedrock_open_schema_lowering,
             tags: ["aws", "bedrock", "structured-output", "offline"]
         ) {
             try await AgenticProvidersFlowTesting.runBedrockOpenSchemaLowering()
         },
-        TestFlow(
+        Test(
             ID.bedrock_live_nested_profile_api,
             tags: ["aws", "bedrock", "model-discovery", "model-routing", "live"]
         ) {
             try await AgenticProvidersFlowTesting.runBedrockLiveNestedProfileAPI()
         },
-        TestFlow(
+        Test(
             ID.hyai_direct_call_probe,
             tags: ["hyai", "tool-use", "live", "direct-call-probe"]
         ) {
             try await AgenticProvidersFlowTesting.runHYAIDirectCallProbe()
         },
-        TestFlow(
+        Test(
             ID.anthropic_direct_call_probe,
             tags: ["anthropic", "tool-use", "live", "direct-call-probe"]
         ) {
             try await AgenticProvidersFlowTesting.runAnthropicDirectCallProbe()
         },
-    ]
+    ])
 }
 
 extension AgenticProvidersFlowSuite {

@@ -374,7 +374,7 @@ extension AgenticProvidersFlowTesting {
         let call = try await runtime.onlyCall()
 
         guard let textFormat = call.request.outputConfig?.textFormat else {
-            throw TestFlowAssertionFailure(
+            throw TestAssertionFailure(
                 label: "Bedrock structured output",
                 message: "expected an output text format",
                 actual: "nil",
@@ -555,7 +555,7 @@ private struct BedrockFlowRuntime: BedrockModelRuntime {
         guard calls.count == 1,
               let call = calls.first
         else {
-            throw TestFlowAssertionFailure(
+            throw TestAssertionFailure(
                 label: "Bedrock calls",
                 message: "expected exactly one call",
                 actual: String(
@@ -597,7 +597,7 @@ private actor BedrockFlowRuntimeState {
         )
 
         guard !responses.isEmpty else {
-            throw TestFlowAssertionFailure(
+            throw TestAssertionFailure(
                 label: "Bedrock fixture",
                 message: "missing buffered response"
             )
@@ -621,7 +621,7 @@ private actor BedrockFlowRuntimeState {
         )
 
         guard !batches.isEmpty else {
-            throw TestFlowAssertionFailure(
+            throw TestAssertionFailure(
                 label: "Bedrock fixture",
                 message: "missing event batch"
             )
@@ -770,7 +770,7 @@ private func onlyToolCall(
     guard calls.count == 1,
           let call = calls.first
     else {
-        throw TestFlowAssertionFailure(
+        throw TestAssertionFailure(
             label: "tool call",
             message: "expected exactly one tool call",
             actual: String(
@@ -797,7 +797,7 @@ private func completed(
     guard responses.count == 1,
           let response = responses.first
     else {
-        throw TestFlowAssertionFailure(
+        throw TestAssertionFailure(
             label: "completed response",
             message: "expected exactly one completed response",
             actual: String(
