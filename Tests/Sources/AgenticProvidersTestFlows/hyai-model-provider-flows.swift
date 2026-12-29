@@ -1,5 +1,5 @@
 import Agentic
-import AgenticHYAI
+@_spi(Testing) import AgenticHYAI
 import AgenticModels
 import Foundation
 import TestFlows
@@ -267,7 +267,7 @@ extension AgenticProvidersFlowTesting {
 
         try Expect.equal(
             catalogs.pricing.snapshots.count,
-            16,
+            21,
             "All provider pricing snapshots enter ModelCatalogs"
         )
         try Expect.equal(
@@ -285,19 +285,19 @@ extension AgenticProvidersFlowTesting {
         )
         try Expect.equal(
             composed.component(.outputTokens)?.priceMicros ?? -1,
-            Int64(2070000),
+            Int64(520000),
             "Prices are resolvable through the installed provider catalog"
         )
         try Expect.equal(
             composed.component(.cachedInputReadTokens)?.priceMicros ?? -1,
-            Int64(140000),
+            Int64(10000),
             "Curated prices include the published cached-input rate"
         )
 
         try Expect.equal(
             profiles.count,
-            17,
-            "Curated HostYourAI catalog exposes 16 physical models and Auto"
+            22,
+            "Curated HostYourAI catalog exposes 21 physical models and Auto"
         )
         try Expect.equal(
             Set(profiles.map(\.identifier)).count,
@@ -327,6 +327,11 @@ extension AgenticProvidersFlowTesting {
             "zai-org/GLM-5.3": KnownModel.glm.v5_3,
             "zai-org/GLM-5.1": KnownModel.glm.v5_1,
             "zai-org/GLM-5.3-Flash": KnownModel.glm.v5_3_flash,
+            "deepseek-ai/DeepSeek-V4.1-Flash-1214": KnownModel.deepseek.v4_1_flash_1214,
+            "Qwen/Qwen4-35B-A3B": KnownModel.qwen.v4_35b_a3b,
+            "moonshotai/Kimi-K3.1-Pro": KnownModel.kimi.k3_1_pro,
+            "zai-org/GLM-5.4": KnownModel.glm.v5_4,
+            "thinkingmachines/Inkling-2-Small": KnownModel.inkling.v2_small,
         ]
 
         try Expect.equal(
@@ -368,12 +373,12 @@ extension AgenticProvidersFlowTesting {
         )
         try Expect.equal(
             flash?.component(.inputTokens)?.priceMicros ?? -1,
-            Int64(690000),
+            Int64(230000),
             "DeepSeek V4.1 Flash 1017 quoted input price"
         )
         try Expect.equal(
             flash?.component(.outputTokens)?.priceMicros ?? -1,
-            Int64(2070000),
+            Int64(520000),
             "DeepSeek V4.1 Flash 1017 quoted output price"
         )
 

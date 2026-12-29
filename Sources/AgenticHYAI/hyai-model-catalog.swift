@@ -32,9 +32,9 @@ public enum HYAIModelCatalog {
             modelID: KnownModel.deepseek.v4_1_flash,
             title: "DeepSeek V4.1 Flash",
             cost: .balanced,
-            inputMicros: 580000,
-            outputMicros: 1720000,
-            cachedInputMicros: 150000
+            inputMicros: 290000,
+            outputMicros: 1150000,
+            cachedInputMicros: 110000
         ),
         .init(
             identifier: "hyai_deepseek_v4_1_flash_1017",
@@ -42,9 +42,19 @@ public enum HYAIModelCatalog {
             modelID: KnownModel.deepseek.v4_1_flash_1017,
             title: "DeepSeek V4.1 Flash 1017",
             cost: .balanced,
-            inputMicros: 690000,
-            outputMicros: 2070000,
-            cachedInputMicros: 140000
+            inputMicros: 230000,
+            outputMicros: 520000,
+            cachedInputMicros: 10000
+        ),
+        .init(
+            identifier: "hyai_deepseek_v4_1_flash_1214",
+            model: "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+            modelID: KnownModel.deepseek.v4_1_flash_1214,
+            title: "DeepSeek V4.1 Flash 1214",
+            cost: .balanced,
+            inputMicros: 380000,
+            outputMicros: 1520000,
+            cachedInputMicros: 80000
         ),
         .init(
             identifier: "hyai_deepseek_v4_pro",
@@ -67,14 +77,24 @@ public enum HYAIModelCatalog {
             cachedInputMicros: 580000
         ),
         .init(
+            identifier: "hyai_qwen4_35b_a3b",
+            model: "Qwen/Qwen4-35B-A3B",
+            modelID: KnownModel.qwen.v4_35b_a3b,
+            title: "Qwen4 35B A3B",
+            cost: .cheap,
+            inputMicros: 70000,
+            outputMicros: 410000,
+            cachedInputMicros: 10000
+        ),
+        .init(
             identifier: "hyai_qwen3_8_27b",
             model: "Qwen/Qwen3.8-27B",
             modelID: KnownModel.qwen.v3_8_27b,
             title: "Qwen3.8 27B",
             cost: .balanced,
-            inputMicros: 690000,
-            outputMicros: 3790000,
-            cachedInputMicros: 140000
+            inputMicros: 460000,
+            outputMicros: 2760000,
+            cachedInputMicros: 110000
         ),
         .init(
             identifier: "hyai_qwen3_8_flash_next",
@@ -107,6 +127,16 @@ public enum HYAIModelCatalog {
             cachedInputMicros: nil
         ),
         .init(
+            identifier: "hyai_kimi_k3_1_pro",
+            model: "moonshotai/Kimi-K3.1-Pro",
+            modelID: KnownModel.kimi.k3_1_pro,
+            title: "Kimi K3.1 Pro",
+            cost: .premium,
+            inputMicros: 3450000,
+            outputMicros: 17250000,
+            cachedInputMicros: 860000
+        ),
+        .init(
             identifier: "hyai_kimi_k3",
             model: "moonshotai/Kimi-K3",
             modelID: KnownModel.kimi.k3,
@@ -132,8 +162,8 @@ public enum HYAIModelCatalog {
             modelID: KnownModel.kimi.k2_6,
             title: "Kimi K2.6",
             cost: .balanced,
-            inputMicros: 1150000,
-            outputMicros: 4600000,
+            inputMicros: 840000,
+            outputMicros: 4020000,
             cachedInputMicros: 290000
         ),
         .init(
@@ -142,9 +172,29 @@ public enum HYAIModelCatalog {
             modelID: KnownModel.kimi.k2_7_code,
             title: "Kimi K2.7 Code",
             cost: .balanced,
-            inputMicros: 860000,
-            outputMicros: 4020000,
-            cachedInputMicros: 230000
+            inputMicros: 1440000,
+            outputMicros: 5180000,
+            cachedInputMicros: 360000
+        ),
+        .init(
+            identifier: "hyai_inkling_2_small",
+            model: "thinkingmachines/Inkling-2-Small",
+            modelID: KnownModel.inkling.v2_small,
+            title: "Inkling 2 Small",
+            cost: .balanced,
+            inputMicros: 350000,
+            outputMicros: 1150000,
+            cachedInputMicros: 70000
+        ),
+        .init(
+            identifier: "hyai_glm_v5_4",
+            model: "zai-org/GLM-5.4",
+            modelID: KnownModel.glm.v5_4,
+            title: "GLM 5.4",
+            cost: .balanced,
+            inputMicros: 1610000,
+            outputMicros: 5060000,
+            cachedInputMicros: 300000
         ),
         .init(
             identifier: "hyai_glm_v5_3",
@@ -152,9 +202,9 @@ public enum HYAIModelCatalog {
             modelID: KnownModel.glm.v5_3,
             title: "GLM 5.3",
             cost: .balanced,
-            inputMicros: 1150000,
-            outputMicros: 4020000,
-            cachedInputMicros: 290000
+            inputMicros: 2010000,
+            outputMicros: 5180000,
+            cachedInputMicros: 510000
         ),
         .init(
             identifier: "hyai_glm_v5_1",
@@ -172,9 +222,9 @@ public enum HYAIModelCatalog {
             modelID: KnownModel.glm.v5_3_flash,
             title: "HostYourAI GLM 5.3 Flash",
             cost: .cheap,
-            inputMicros: 150000,
+            inputMicros: 230000,
             outputMicros: 580000,
-            cachedInputMicros: 80000
+            cachedInputMicros: 60000
         ),
     ]
 
@@ -207,7 +257,7 @@ public enum HYAIModelCatalog {
 
     /// Snapshots for every listed model with both an input and an output
     /// price; a cached-input price is included when published.
-    package static func liveSnapshots(
+    @_spi(Testing) public static func liveSnapshots(
         _ list: HYAIModelList,
         fetchedAt: Date
     ) throws -> [ModelPricingSnapshot] {
@@ -238,14 +288,14 @@ public enum HYAIModelCatalog {
     }
 
     /// EUR prices per million tokens as published by `/v1/models` on
-    /// 2026-11-14. The offline fallback: live prices replace these.
+    /// 2026-12-29. The offline fallback: live prices replace these.
     public static func pricingSnapshots() throws -> [ModelPricingSnapshot] {
         try listings.map { listing in
             try ModelPricingSnapshot.tokenPricing(
                 provider: "hostyourai",
                 model: listing.model,
                 source: .manual,
-                sourceVersion: "hostyourai-models-2026-11-14",
+                sourceVersion: "hostyourai-models-2026-12-29",
                 currencyCode: "EUR",
                 inputMicrosPerMillionTokens: listing.inputMicros,
                 outputMicrosPerMillionTokens: listing.outputMicros,
