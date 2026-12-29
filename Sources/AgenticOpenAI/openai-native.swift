@@ -174,8 +174,8 @@ struct OpenAIResponseProvider: AgentModelResponseProviding {
     }
 }
 
-package enum OpenAIMapper {
-    package static func request(_ request: AgentRequest, model: String, stream: Bool) throws -> Data {
+@_spi(Testing) public enum OpenAIMapper {
+    @_spi(Testing) public static func request(_ request: AgentRequest, model: String, stream: Bool) throws -> Data {
         guard !request.messages.isEmpty else { throw ProviderHTTPError.invalidJSON }
         var input: [[String: Any]] = []
         for message in request.messages {
@@ -251,7 +251,7 @@ package enum OpenAIMapper {
 
     /// Use the generation mapper so native replay and schemas occur once.
     /// The count endpoint does not accept response-generation parameters.
-    package static func countRequest(_ request: AgentRequest, model: String) throws -> Data {
+    @_spi(Testing) public static func countRequest(_ request: AgentRequest, model: String) throws -> Data {
         let payload = try ProviderJSON.object(Self.request(request, model: model, stream: false))
         let fields: Set<String> = [
             "model", "input", "instructions", "tools", "text", "reasoning",
@@ -260,7 +260,7 @@ package enum OpenAIMapper {
         return try ProviderJSON.encode(payload.filter { fields.contains($0.key) })
     }
 
-    package static func call(_ item: [String: Any]) throws -> FunctionCall? {
+    @_spi(Testing) public static func call(_ item: [String: Any]) throws -> FunctionCall? {
         guard item["type"] as? String == "function_call" else { return nil }
         guard let id = item["call_id"] as? String,
             let name = item["name"] as? String,
@@ -270,7 +270,7 @@ package enum OpenAIMapper {
         return .init(id: id, name: name, input: input)
     }
 
-    package static func response(_ object: [String: Any]) throws -> AgentResponse {
+    @_spi(Testing) public static func response(_ object: [String: Any]) throws -> AgentResponse {
         guard let output = object["output"] as? [[String: Any]] else {
             throw ProviderHTTPError.invalidJSON
         }

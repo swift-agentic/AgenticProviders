@@ -1,10 +1,10 @@
 import Agentic
 import Foundation
 
-package enum AppleFoundationModelSelectedModel: Sendable, Hashable {
+@_spi(Testing) public enum AppleFoundationModelSelectedModel: Sendable, Hashable {
     case system
 
-    package init(
+    @_spi(Testing) public init(
         parsing rawValue: String
     ) throws {
         let value = rawValue.trimmingCharacters(
@@ -28,13 +28,13 @@ package enum AppleFoundationModelSelectedModel: Sendable, Hashable {
 /// Generic Agentic route/request semantics are interpreted exactly once when
 /// this value is created. Provider execution consumes this stronger value
 /// rather than repeatedly inspecting weak strings or unsupported content.
-package struct AppleFoundationModelInvocation: Sendable {
-    package let request: AgentRequest
-    package let model: AppleFoundationModelSelectedModel
-    package let selectedModelIdentifier: String
-    package let context: AgentModelInvocationContext
+@_spi(Testing) public struct AppleFoundationModelInvocation: Sendable {
+    @_spi(Testing) public let request: AgentRequest
+    @_spi(Testing) public let model: AppleFoundationModelSelectedModel
+    @_spi(Testing) public let selectedModelIdentifier: String
+    @_spi(Testing) public let context: AgentModelInvocationContext
 
-    package init(
+    @_spi(Testing) public init(
         parsing request: AgentRequest,
         route: AgentModelRoute,
         context: AgentModelInvocationContext

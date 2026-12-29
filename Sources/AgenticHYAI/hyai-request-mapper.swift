@@ -2,8 +2,8 @@ import Agentic
 import Foundation
 import Primitives
 
-package struct HYAIRequestMapper {
-    package static func map(
+@_spi(Testing) public struct HYAIRequestMapper {
+    @_spi(Testing) public static func map(
         _ request: AgentRequest,
         model: String,
         purpose: AgentModelRoutePurpose,

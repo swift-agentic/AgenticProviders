@@ -2,8 +2,8 @@ import Agentic
 import Foundation
 import Primitives
 
-package struct HYAIResponseMapper {
-    package static func map(
+@_spi(Testing) public struct HYAIResponseMapper {
+    @_spi(Testing) public static func map(
         _ response: HYAIChatCompletionResponse,
         requestedModel: String,
         metadata: [String: String]
@@ -58,7 +58,7 @@ package struct HYAIResponseMapper {
 
     /// A response that finished for tool calls must carry at least one;
     /// otherwise the turn would silently complete as empty text.
-    package static func requireCalls(
+    @_spi(Testing) public static func requireCalls(
         _ calls: [FunctionCall],
         finishReason: String?
     ) throws {
@@ -67,7 +67,7 @@ package struct HYAIResponseMapper {
         }
     }
 
-    package static func mapToolCall(
+    @_spi(Testing) public static func mapToolCall(
         id: String?,
         name: String?,
         arguments: String?
@@ -98,7 +98,7 @@ package struct HYAIResponseMapper {
         }
     }
 
-    package static func baseMetadata(
+    @_spi(Testing) public static func baseMetadata(
         requestedModel: String,
         resolvedModel: String?,
         finishReason: String?,
@@ -129,7 +129,7 @@ package struct HYAIResponseMapper {
         return result
     }
 
-    package static func stopReason(
+    @_spi(Testing) public static func stopReason(
         _ value: String?,
         hasToolCalls: Bool
     ) -> AgentStopReason {

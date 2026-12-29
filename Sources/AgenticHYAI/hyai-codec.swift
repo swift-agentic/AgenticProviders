@@ -1,7 +1,7 @@
 import Foundation
 
-package struct HYAICodec {
-    package static func encode<Value: Encodable>(
+@_spi(Testing) public struct HYAICodec {
+    @_spi(Testing) public static func encode<Value: Encodable>(
         _ value: Value
     ) throws -> Data {
         let encoder = JSONEncoder()
@@ -16,7 +16,7 @@ package struct HYAICodec {
         )
     }
 
-    package static func decode<Value: Decodable>(
+    @_spi(Testing) public static func decode<Value: Decodable>(
         _ type: Value.Type,
         from data: Data
     ) throws -> Value {

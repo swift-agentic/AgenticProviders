@@ -4,8 +4,8 @@ import AgenticProviderHTTP
 import Foundation
 import TestFlows
 
-import AgenticAnthropic
-import AgenticOpenAI
+@_spi(Testing) import AgenticAnthropic
+@_spi(Testing) import AgenticOpenAI
 
 extension AgenticProvidersFlowTesting {
     static func runNativeProviderInputCounting() throws -> [TestDiagnostic] {

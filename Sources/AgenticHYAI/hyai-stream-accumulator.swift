@@ -1,6 +1,6 @@
 import Agentic
 
-package struct HYAIStreamAccumulator: Sendable {
+@_spi(Testing) public struct HYAIStreamAccumulator: Sendable {
     private struct PartialToolCall: Sendable {
         var id: String?
         var name: String?
@@ -17,7 +17,7 @@ package struct HYAIStreamAccumulator: Sendable {
     private let requestedModel: String
     private let baseMetadata: [String: String]
 
-    package init(
+    @_spi(Testing) public init(
         requestedModel: String,
         metadata: [String: String]
     ) {
@@ -25,7 +25,7 @@ package struct HYAIStreamAccumulator: Sendable {
         self.baseMetadata = metadata
     }
 
-    package mutating func consume(
+    @_spi(Testing) public mutating func consume(
         _ chunk: HYAIChatCompletionChunk
     ) throws -> [AgentStreamEvent] {
         // Usage arrives in its own chunk after the one carrying
@@ -170,7 +170,7 @@ package struct HYAIStreamAccumulator: Sendable {
     }
 
     /// The completed response, with the usage reported after content ended.
-    package func finish() throws -> AgentStreamEvent {
+    @_spi(Testing) public func finish() throws -> AgentStreamEvent {
         guard let response else {
             throw HYAIGatewayError
                 .streamEndedWithoutResponse

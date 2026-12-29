@@ -1,5 +1,5 @@
 import Agentic
-import AgenticApple
+@_spi(Testing) import AgenticApple
 import AgenticModels
 import TestFlows
 

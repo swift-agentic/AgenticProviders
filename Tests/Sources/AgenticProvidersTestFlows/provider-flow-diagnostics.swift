@@ -72,6 +72,9 @@ private extension ProviderFlowDiagnostics {
             case .messagedelta(let block):
                 return "delta: \(block)"
 
+            case .progress(let progress):
+                return "progress: \(progress)"
+
             case .call(let call):
                 return "toolcall: \(call.name) id=\(call.id) input=\(call.input)"
 

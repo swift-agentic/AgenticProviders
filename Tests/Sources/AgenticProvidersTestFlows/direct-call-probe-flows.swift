@@ -1,6 +1,6 @@
 import Agentic
-import AgenticAnthropic
-import AgenticHYAI
+@_spi(Testing) import AgenticAnthropic
+@_spi(Testing) import AgenticHYAI
 import Foundation
 import Primitives
 import TestFlows

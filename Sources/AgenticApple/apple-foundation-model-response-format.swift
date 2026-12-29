@@ -5,11 +5,11 @@ import Schema
 import FoundationModels
 
 @available(macOS 26.0, *)
-package enum AppleFoundationModelResponseFormat {
+@_spi(Testing) public enum AppleFoundationModelResponseFormat {
     case text
     case jsonschema(GenerationSchema)
 
-    package init(
+    @_spi(Testing) public init(
         parsing format: AgentResponseFormat
     ) throws {
         switch format {

@@ -7,18 +7,18 @@ import FoundationModels
 
 
 @available(macOS 26.0, *)
-package struct AppleFoundationModelToolProxy: FoundationModels.Tool {
-    package typealias Arguments = GeneratedContent
-    package typealias Output = String
+@_spi(Testing) public struct AppleFoundationModelToolProxy: FoundationModels.Tool {
+    @_spi(Testing) public typealias Arguments = GeneratedContent
+    @_spi(Testing) public typealias Output = String
 
-    package let name: String
-    package let description: String
-    package let parameters: GenerationSchema
-    package let includesSchemaInInstructions = true
+    @_spi(Testing) public let name: String
+    @_spi(Testing) public let description: String
+    @_spi(Testing) public let parameters: GenerationSchema
+    @_spi(Testing) public let includesSchemaInInstructions = true
 
     private let resolver: any FunctionCallResolver
 
-    package init(
+    @_spi(Testing) public init(
         definition: ToolDescriptor,
         resolver: any FunctionCallResolver
     ) throws {
@@ -30,7 +30,7 @@ package struct AppleFoundationModelToolProxy: FoundationModels.Tool {
         self.resolver = resolver
     }
 
-    package func call(arguments: GeneratedContent) async throws -> String {
+    @_spi(Testing) public func call(arguments: GeneratedContent) async throws -> String {
         let input: JSONValue
 
         do {
@@ -60,8 +60,8 @@ package struct AppleFoundationModelToolProxy: FoundationModels.Tool {
 }
 
 @available(macOS 26.0, *)
-package enum AppleFoundationModelToolBridge {
-    package static func tools(
+@_spi(Testing) public enum AppleFoundationModelToolBridge {
+    @_spi(Testing) public static func tools(
         for definitions: [ToolDescriptor],
         resolver: any FunctionCallResolver
     ) throws -> [AppleFoundationModelToolProxy] {
@@ -75,8 +75,8 @@ package enum AppleFoundationModelToolBridge {
 }
 
 @available(macOS 26.0, *)
-package enum AppleFoundationModelToolOutputRenderer {
-    package static func render(
+@_spi(Testing) public enum AppleFoundationModelToolOutputRenderer {
+    @_spi(Testing) public static func render(
         _ result: FunctionCall.Response
     ) throws -> String {
         let encoder = JSONEncoder()
@@ -106,8 +106,8 @@ package enum AppleFoundationModelToolOutputRenderer {
 }
 
 @available(macOS 26.0, *)
-package enum AppleFoundationModelGenerationSchemaLowerer {
-    package static func parameters(
+@_spi(Testing) public enum AppleFoundationModelGenerationSchemaLowerer {
+    @_spi(Testing) public static func parameters(
         for definition: ToolDescriptor
     ) throws -> GenerationSchema {
         let rootObject: [String: Any]
@@ -148,7 +148,7 @@ package enum AppleFoundationModelGenerationSchemaLowerer {
         )
     }
 
-    package static func response(
+    @_spi(Testing) public static func response(
         _ schema: JSONValue
     ) throws -> GenerationSchema {
         let data = try JSONEncoder().encode(

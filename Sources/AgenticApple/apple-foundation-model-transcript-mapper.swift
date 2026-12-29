@@ -5,11 +5,11 @@ import Foundation
 import FoundationModels
 
 @available(macOS 26.0, *)
-package struct AppleFoundationModelTranscriptInvocation: Sendable {
-    package let transcript: Transcript
-    package let prompt: String
+@_spi(Testing) public struct AppleFoundationModelTranscriptInvocation: Sendable {
+    @_spi(Testing) public let transcript: Transcript
+    @_spi(Testing) public let prompt: String
 
-    package init(
+    @_spi(Testing) public init(
         transcript: Transcript,
         prompt: String
     ) {
@@ -19,12 +19,12 @@ package struct AppleFoundationModelTranscriptInvocation: Sendable {
 }
 
 @available(macOS 26.0, *)
-package enum AppleFoundationModelTranscriptMapper {
-    package static let toolContinuationPrompt = """
+@_spi(Testing) public enum AppleFoundationModelTranscriptMapper {
+    @_spi(Testing) public static let toolContinuationPrompt = """
     Continue the current user request using the tool output already recorded in the transcript. Call another tool only when it is needed to complete the request.
     """
 
-    package static func invocation(
+    @_spi(Testing) public static func invocation(
         for request: AgentRequest,
         tools: [AppleFoundationModelToolProxy]
     ) throws -> AppleFoundationModelTranscriptInvocation {

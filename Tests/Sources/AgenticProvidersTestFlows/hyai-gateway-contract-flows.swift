@@ -1,5 +1,5 @@
 import Agentic
-import AgenticHYAI
+@_spi(Testing) import AgenticHYAI
 import Foundation
 import Primitives
 import TestFlows
